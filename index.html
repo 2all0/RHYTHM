@@ -139,7 +139,6 @@
             justify-content: center;
         }
 
-        /* 난이도 모드별 테마 색상 설정 */
         .mode-normal {
             background-color: #e8f5e9;
             color: var(--normal-color);
@@ -292,7 +291,12 @@
             color: #000;
         }
 
-        /* 복합 음표 형태(묶음 형태)들을 위한 범용 래퍼 */
+        /* 쉼표 가시성 향상을 위한 전용 스타일 추가 */
+        .rest-item {
+            color: #57606f; /* 박수치는 음표와 구별되도록 차분한 회색조 적용 */
+            font-size: 5rem;
+        }
+
         .note-pair-wrapper {
             display: flex;
             justify-content: center;
@@ -396,13 +400,14 @@
     </div>
 
     <script>
-        // 개별 음표 객체 정의
-        const noteWhole = { symbol: '𝅝', value: 4, type: 'single' };                   // 온음표 (4박)
-        const noteDottedHalf = { symbol: '𝅗𝅥．', value: 3, type: 'single' };             // 점2분음표 (3박)
-        const noteHalf = { symbol: '𝅗𝅥', value: 2, type: 'single' };                    // 2분음표 (2박)
-        const noteQuarter = { symbol: '𝅘𝅥', value: 1, type: 'single' };                 // 4분음표 (1박)
-        const noteEighthPair = { symbol: '𝅘𝅥𝅮𝅘𝅥𝅮', value: 1, type: 'pair_eighth' };          // 8분음표 2개 쌍 (1박)
-        const noteDottedQuarterPair = { symbol: '𝅘𝅥．𝅘𝅥𝅮', value: 2, type: 'pair_dotted' }; // 점4분음표+8분음표 세트 (2박)
+        // 개별 음표 및 쉼표 객체 정의
+        const noteWhole = { symbol: '𝅝', value: 4, type: 'single' };                   
+        const noteDottedHalf = { symbol: '𝅗𝅥．', value: 3, type: 'single' };             
+        const noteHalf = { symbol: '𝅗𝅥', value: 2, type: 'single' };                    
+        const noteQuarter = { symbol: '𝅘𝅥', value: 1, type: 'single' };                 
+        const restQuarter = { symbol: '𝄽', value: 1, type: 'rest' };                  // [신규] 4분쉼표 (1박)
+        const noteEighthPair = { symbol: '𝅘𝅥𝅮𝅘𝅥𝅮', value: 1, type: 'pair_eighth' };          
+        const noteDottedQuarterPair = { symbol: '𝅘𝅥．𝅘𝅥𝅮', value: 2, type: 'pair_dotted' }; 
 
         const container = document.getElementById('notesContainer');
         const modeLabel = document.getElementById('modeLabel');
@@ -418,7 +423,7 @@
         let audioCtx = null;
         let isPlaying = false;
         let isAutoMode = false;  
-        let currentMode = 0; // 0: 일반, 1: 하드, 2: 베리하드
+        let currentMode = 0; 
         let metroInterval = null;
         let currentBeat = 0;
         let totalBeatsCount = 0; 
@@ -442,12 +447,10 @@
             }
         }
 
-        // [핵심 기능] 3단계 난이도를 순환시키는 조절 함수
         function cycleDifficultyMode() {
             unlockAudio();
             currentMode = (currentMode + 1) % 3;
             
-            // 모든 난이도 스타일 클래스 초기 제거
             modeLabel.classList.remove('mode-normal', 'mode-hard', 'mode-veryhard');
 
             if (currentMode === 0) {
@@ -495,7 +498,7 @@
             statusOverlay.style.color = "#0984e3";
         }
 
-        // [핵심 알고리즘] 신규 난이도 배치 전용 리듬 빌더
+        // [수정] 모든 모드의 기본 풀에 쉼표(restQuarter)를 탑재
         function generateRhythm() {
             container.innerHTML = '';
             let remainingBeats = 4;
@@ -503,36 +506,38 @@
             while (remainingBeats > 0) {
                 let pool = [];
 
-                // 기본 풀 구성 (일반 모드 베이스: 온음표 확률 감소 적용)
+                // 기본 풀 구성 (일반 모드 베이스 + 4분쉼표 넉넉히 주입)
                 if (remainingBeats === 4) {
-                    pool.push(noteWhole); // 4박 다 남았을 때 소량 등장할 확률 부여
+                    pool.push(noteWhole); 
                     pool.push(noteHalf, noteHalf);
                     pool.push(noteQuarter, noteQuarter);
-                    pool.push(noteEighthPair, noteEighthPair, noteEighthPair); // 일반모드에서도 8분음표 쌍 기본 등장!
+                    pool.push(restQuarter, restQuarter); // 4분쉼표 투입
+                    pool.push(noteEighthPair, noteEighthPair, noteEighthPair); 
                 } else if (remainingBeats >= 2) {
                     pool.push(noteHalf);
                     pool.push(noteQuarter, noteQuarter);
+                    pool.push(restQuarter, restQuarter); // 4분쉼표 투입
                     pool.push(noteEighthPair, noteEighthPair, noteEighthPair);
                 } else if (remainingBeats >= 1) {
                     pool.push(noteQuarter);
+                    pool.push(restQuarter, restQuarter); // 4분쉼표 투입
                     pool.push(noteEighthPair, noteEighthPair);
                 }
 
-                // 하드 모드 진입 시 점2분음표(3박) 추가 주입
+                // 하드 모드: 점2분음표(3박) 추가
                 if (currentMode >= 1) {
                     if (remainingBeats >= 3) {
                         pool.push(noteDottedHalf, noteDottedHalf);
                     }
                 }
 
-                // 베리 하드 모드 진입 시 점4분음표+8분음표 세트(2박) 추가 주입
+                // 베리 하드 모드: 점4분음표+8분음표 세트(2박) 추가
                 if (currentMode === 2) {
                     if (remainingBeats >= 2) {
                         pool.push(noteDottedQuarterPair, noteDottedQuarterPair, noteDottedQuarterPair);
                     }
                 }
 
-                // 남은 공간에 알맞은 음표 추출
                 const validNotes = pool.filter(n => n.value <= remainingBeats);
                 if (validNotes.length === 0) {
                     createNoteElement('𝅘𝅥', 1, 'single');
@@ -547,7 +552,6 @@
 
         function createNoteElement(symbol, value, type) {
             if (type === 'pair_eighth') {
-                // 8분음표 2개 밀착 레이아웃 (𝅘𝅥𝅮𝅘𝅥𝅮)
                 const wrapper = document.createElement('div');
                 wrapper.className = 'note-pair-wrapper';
                 wrapper.style.flexGrow = value;
@@ -567,12 +571,11 @@
                 container.appendChild(wrapper);
 
             } else if (type === 'pair_dotted') {
-                // 점4분음표 + 8분음표 세트 레이아웃 (𝅘𝅥．𝅘𝅥𝅮)
                 const wrapper = document.createElement('div');
                 wrapper.className = 'note-pair-wrapper';
                 wrapper.style.flexGrow = value;
                 wrapper.style.flexBasis = (value * 25) + "%";
-                wrapper.style.gap = "25px"; // 좀 더 넓은 리듬 구분을 위해 마진 부여
+                wrapper.style.gap = "25px";
 
                 const note1 = document.createElement('div');
                 note1.className = 'note-item';
@@ -586,8 +589,16 @@
                 wrapper.appendChild(note2);
                 container.appendChild(wrapper);
 
+            } else if (type === 'rest') {
+                // [신규] 4분쉼표 렌더링 (구분을 위해 옅은 색상의 전용 클래스 부여)
+                const div = document.createElement('div');
+                div.className = 'note-item rest-item';
+                div.textContent = symbol;
+                div.style.flexGrow = value;
+                div.style.flexBasis = (value * 25) + "%";
+                container.appendChild(div);
+
             } else {
-                // 단일 형태 음표 처리 (𝅝, 𝅗𝅥, 𝅘𝅥, 𝅗𝅥．)
                 const div = document.createElement('div');
                 div.className = 'note-item';
                 div.textContent = symbol;
