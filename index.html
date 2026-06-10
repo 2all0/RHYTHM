@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>신나는 박자 놀이방 🎵</title>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #f7f9fc;
+            --card-bg: #ffffff;
+            --primary-color: #ff7675;
+            --secondary-color: #74b9ff;
+            --accent-color: #ffeaa7;
+            --normal-color: #00b894;
+            --hard-color: #fdcb6e;
+            --veryhard-color: #d63031;
+            --auto-color: #6c5ce7;
+            --text-color: #2d3436;
+            --bar-color: #636e72; 
+            --staff-line-color: #b2bec3; 
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Gaegu', cursive, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 16:9 모니터 비율 유지 컨테이너 */
+        .app-container {
+            width: 90vw;
+            height: calc(90vw * 9 / 16);
+            max-width: 1280px;
+            max-height: 720px;
+            background: var(--card-bg);
+            border: 8px solid #ffeaa7;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+            background-image: radial-gradient(#dfe6e9 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 999; 
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--text-color);
+            text-shadow: 2px 2px 0px var(--accent-color);
+        }
+
+        .controls-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* 속도 조절 패널 스타일 */
+        .tempo-panel {
+            display: flex;
+            align-items: center;
+            background: #f1f2f6;
+            padding: 5px 15px;
+            border-radius: 30px;
+            border: 3px solid #ced6e0;
+            gap: 10px;
+        }
+
+        .tempo-label {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #57606f;
+            min-width: 75px;
+            text-align: center;
+        }
+
+        .tempo-slider {
+            -webkit-appearance: none;
+            width: 100px;
+            height: 8px;
+            border-radius: 5px;
+            background: #dfe4ea;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .tempo-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .tempo-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* 토글 및 버튼 스타일 */
+        .mode-toggle {
+            display: flex;
+            align-items: center;
+            background: #eee;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2d3436;
+            transition: all 0.2s ease-in-out;
+            user-select: none;
+            border: 3px solid #ddd;
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        /* 난이도 모드별 테마 색상 설정 */
+        .mode-normal {
+            background-color: #e8f5e9;
+            color: var(--normal-color);
+            border-color: var(--normal-color);
+        }
+
+        .mode-hard {
+            background-color: #fff9db;
+            color: #d9480f;
+            border-color: #fcc419;
+            animation: bounce 0.3s ease;
+        }
+
+        .mode-veryhard {
+            background-color: #fff5f5;
+            color: var(--veryhard-color);
+            border-color: var(--veryhard-color);
+            animation: shake 0.3s ease;
+        }
+
+        .auto-active {
+            background: #f3f0ff;
+            color: var(--auto-color);
+            border-color: var(--auto-color);
+        }
+
+        /* 메트로놈 버튼 */
+        .metro-btn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #0984e3;
+            transition: all 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .metro-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #0984e3;
+        }
+
+        .metro-btn.active {
+            background: var(--primary-color);
+            box-shadow: 0 5px 0 #d63031;
+            animation: wiggle 0.5s infinite alternate;
+        }
+
+        /* 악보 배치 영역 */
+        .music-sheet {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: #fffdf0;
+            border: 4px dashed #fab1a0;
+            border-radius: 20px;
+            margin: 25px 0;
+            position: relative;
+            padding: 0 30px;
+            z-index: 10;
+        }
+
+        .status-overlay {
+            position: absolute;
+            top: 15px;
+            right: 30px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            background: rgba(255,255,255,0.8);
+            padding: 2px 15px;
+            border-radius: 15px;
+            display: none;
+        }
+
+        .time-signature {
+            font-size: 5rem;
+            font-weight: bold;
+            line-height: 0.9;
+            margin: 0 25px 0 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #2d3436;
+            user-select: none;
+            z-index: 20;
+        }
+
+        .measure-box {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            height: 70%;
+            position: relative;
+            z-index: 15;
+        }
+
+        .staff-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: var(--staff-line-color);
+            transform: translateY(-50%);
+            z-index: 1; 
+            border-radius: 2px;
+        }
+
+        .bar-line {
+            width: 6px;
+            height: 100%;
+            background-color: var(--bar-color);
+            border-radius: 3px;
+            z-index: 10;
+        }
+        
+        .bar-line.end {
+            border-right: 14px double var(--bar-color);
+            width: 6px;
+            background-color: var(--bar-color);
+            z-index: 10;
+        }
+
+        .notes-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-around; 
+            flex: 1;
+            height: 100%;
+            padding: 0 10px;
+            z-index: 5;
+            position: relative;
+        }
+
+        .note-item {
+            font-size: 5.5rem;
+            text-align: center;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            user-select: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #000;
+        }
+
+        /* 복합 음표 형태(묶음 형태)들을 위한 범용 래퍼 */
+        .note-pair-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .note-pair-wrapper .note-item {
+            animation: none; 
+        }
+
+        footer {
+            display: flex;
+            justify-content: center;
+            position: relative;
+            z-index: 999;
+        }
+
+        .refresh-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 60px;
+            font-size: 2.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #d63031;
+            transition: all 0.1s;
+        }
+
+        .refresh-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #d63031;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes wiggle {
+            0% { transform: rotate(-10deg); }
+            100% { transform: rotate(10deg); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+    </style>
+</head>
+<body onclick="unlockAudio()">
+
+    <div class="app-container">
+        <header>
+            <h1>짝짝궁! 신나는 박자 놀이 👏</h1>
+            <div class="controls-right">
+                <div class="tempo-panel">
+                    <span class="tempo-label" id="tempoDisplay">⏱️ 80 BPM</span>
+                    <input type="range" min="60" max="120" value="80" class="tempo-slider" id="tempoSlider" oninput="updateTempo(this.value)">
+                </div>
+                <div class="mode-toggle" id="autoLabel" onclick="toggleAutoMode()">
+                    <i class="fa-solid fa-arrows-spin"></i>&nbsp;<span id="autoText">자동 재생 OFF</span>
+                </div>
+                <div class="mode-toggle mode-normal" id="modeLabel" onclick="cycleDifficultyMode()">
+                    <i class="fa-solid fa-star"></i>&nbsp;<span id="modeText">일반 모드 ⭐️</span>
+                </div>
+                <button class="metro-btn" id="metroBtn" onclick="toggleMetronome()">
+                    <i class="fa-solid fa-metronome"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="music-sheet">
+            <div class="status-overlay" id="statusOverlay">준비 완료!</div>
+
+            <div class="time-signature">
+                <div>4</div>
+                <div>4</div>
+            </div>
+
+            <div class="measure-box">
+                <div class="staff-line"></div>
+                <div class="bar-line"></div>
+                <div class="notes-container" id="notesContainer"></div>
+                <div class="bar-line end"></div>
+            </div>
+        </main>
+
+        <footer>
+            <button class="refresh-btn" id="refreshBtn" onclick="generateRhythm()">한 번 더! 🔁</button>
+        </footer>
+    </div>
+
+    <script>
+        // 개별 음표 객체 정의
+        const noteWhole = { symbol: '𝅝', value: 4, type: 'single' };                   // 온음표 (4박)
+        const noteDottedHalf = { symbol: '𝅗𝅥．', value: 3, type: 'single' };             // 점2분음표 (3박)
+        const noteHalf = { symbol: '𝅗𝅥', value: 2, type: 'single' };                    // 2분음표 (2박)
+        const noteQuarter = { symbol: '𝅘𝅥', value: 1, type: 'single' };                 // 4분음표 (1박)
+        const noteEighthPair = { symbol: '𝅘𝅥𝅮𝅘𝅥𝅮', value: 1, type: 'pair_eighth' };          // 8분음표 2개 쌍 (1박)
+        const noteDottedQuarterPair = { symbol: '𝅘𝅥．𝅘𝅥𝅮', value: 2, type: 'pair_dotted' }; // 점4분음표+8분음표 세트 (2박)
+
+        const container = document.getElementById('notesContainer');
+        const modeLabel = document.getElementById('modeLabel');
+        const modeText = document.getElementById('modeText');
+        
+        const autoLabel = document.getElementById('autoLabel');
+        const autoText = document.getElementById('autoText');
+        const statusOverlay = document.getElementById('statusOverlay');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const metroBtn = document.getElementById('metroBtn');
+        const tempoDisplay = document.getElementById('tempoDisplay');
+
+        let audioCtx = null;
+        let isPlaying = false;
+        let isAutoMode = false;  
+        let currentMode = 0; // 0: 일반, 1: 하드, 2: 베리하드
+        let metroInterval = null;
+        let currentBeat = 0;
+        let totalBeatsCount = 0; 
+        let currentBpm = 80; 
+
+        function unlockAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function updateTempo(val) {
+            currentBpm = parseInt(val);
+            tempoDisplay.textContent = `⏱️ ${currentBpm} BPM`;
+            if (isPlaying) {
+                clearInterval(metroInterval);
+                runMetronomeLoop();
+            }
+        }
+
+        // [핵심 기능] 3단계 난이도를 순환시키는 조절 함수
+        function cycleDifficultyMode() {
+            unlockAudio();
+            currentMode = (currentMode + 1) % 3;
+            
+            // 모든 난이도 스타일 클래스 초기 제거
+            modeLabel.classList.remove('mode-normal', 'mode-hard', 'mode-veryhard');
+
+            if (currentMode === 0) {
+                modeLabel.classList.add('mode-normal');
+                modeText.textContent = "일반 모드 ⭐️";
+            } else if (currentMode === 1) {
+                modeLabel.classList.add('mode-hard');
+                modeText.textContent = "하드 모드! 🔥";
+            } else if (currentMode === 2) {
+                modeLabel.classList.add('mode-veryhard');
+                modeText.textContent = "베리 하드!! ⚡️";
+            }
+            generateRhythm();
+        }
+
+        function toggleAutoMode() {
+            unlockAudio();
+            isAutoMode = !isAutoMode;
+            
+            if (isAutoMode) {
+                autoLabel.classList.add('auto-active');
+                autoText.textContent = "자동 재생 ON ⏳";
+                statusOverlay.style.display = "block";
+                refreshBtn.style.visibility = "hidden";
+                
+                if (!isPlaying) {
+                    startMetronome();
+                }
+                resetAutoSequence();
+            } else {
+                autoLabel.classList.remove('auto-active');
+                autoText.textContent = "자동 재생 OFF";
+                statusOverlay.style.display = "none";
+                refreshBtn.style.visibility = "visible";
+                
+                if (isPlaying) {
+                    stopMetronome();
+                }
+            }
+        }
+
+        function resetAutoSequence() {
+            totalBeatsCount = 0;
+            statusOverlay.textContent = "👀 눈으로 준비! (4박자)";
+            statusOverlay.style.color = "#0984e3";
+        }
+
+        // [핵심 알고리즘] 신규 난이도 배치 전용 리듬 빌더
+        function generateRhythm() {
+            container.innerHTML = '';
+            let remainingBeats = 4;
+            
+            while (remainingBeats > 0) {
+                let pool = [];
+
+                // 기본 풀 구성 (일반 모드 베이스: 온음표 확률 감소 적용)
+                if (remainingBeats === 4) {
+                    pool.push(noteWhole); // 4박 다 남았을 때 소량 등장할 확률 부여
+                    pool.push(noteHalf, noteHalf);
+                    pool.push(noteQuarter, noteQuarter);
+                    pool.push(noteEighthPair, noteEighthPair, noteEighthPair); // 일반모드에서도 8분음표 쌍 기본 등장!
+                } else if (remainingBeats >= 2) {
+                    pool.push(noteHalf);
+                    pool.push(noteQuarter, noteQuarter);
+                    pool.push(noteEighthPair, noteEighthPair, noteEighthPair);
+                } else if (remainingBeats >= 1) {
+                    pool.push(noteQuarter);
+                    pool.push(noteEighthPair, noteEighthPair);
+                }
+
+                // 하드 모드 진입 시 점2분음표(3박) 추가 주입
+                if (currentMode >= 1) {
+                    if (remainingBeats >= 3) {
+                        pool.push(noteDottedHalf, noteDottedHalf);
+                    }
+                }
+
+                // 베리 하드 모드 진입 시 점4분음표+8분음표 세트(2박) 추가 주입
+                if (currentMode === 2) {
+                    if (remainingBeats >= 2) {
+                        pool.push(noteDottedQuarterPair, noteDottedQuarterPair, noteDottedQuarterPair);
+                    }
+                }
+
+                // 남은 공간에 알맞은 음표 추출
+                const validNotes = pool.filter(n => n.value <= remainingBeats);
+                if (validNotes.length === 0) {
+                    createNoteElement('𝅘𝅥', 1, 'single');
+                    break;
+                }
+
+                const randomNote = validNotes[Math.floor(Math.random() * validNotes.length)];
+                createNoteElement(randomNote.symbol, randomNote.value, randomNote.type);
+                remainingBeats -= randomNote.value;
+            }
+        }
+
+        function createNoteElement(symbol, value, type) {
+            if (type === 'pair_eighth') {
+                // 8분음표 2개 밀착 레이아웃 (𝅘𝅥𝅮𝅘𝅥𝅮)
+                const wrapper = document.createElement('div');
+                wrapper.className = 'note-pair-wrapper';
+                wrapper.style.flexGrow = value;
+                wrapper.style.flexBasis = (value * 25) + "%";
+                wrapper.style.gap = "15px";
+
+                const note1 = document.createElement('div');
+                note1.className = 'note-item';
+                note1.textContent = '𝅘𝅥𝅮';
+                
+                const note2 = document.createElement('div');
+                note2.className = 'note-item';
+                note2.textContent = '𝅘𝅥𝅮';
+
+                wrapper.appendChild(note1);
+                wrapper.appendChild(note2);
+                container.appendChild(wrapper);
+
+            } else if (type === 'pair_dotted') {
+                // 점4분음표 + 8분음표 세트 레이아웃 (𝅘𝅥．𝅘𝅥𝅮)
+                const wrapper = document.createElement('div');
+                wrapper.className = 'note-pair-wrapper';
+                wrapper.style.flexGrow = value;
+                wrapper.style.flexBasis = (value * 25) + "%";
+                wrapper.style.gap = "25px"; // 좀 더 넓은 리듬 구분을 위해 마진 부여
+
+                const note1 = document.createElement('div');
+                note1.className = 'note-item';
+                note1.textContent = '𝅘𝅥．';
+                
+                const note2 = document.createElement('div');
+                note2.className = 'note-item';
+                note2.textContent = '𝅘𝅥𝅮';
+
+                wrapper.appendChild(note1);
+                wrapper.appendChild(note2);
+                container.appendChild(wrapper);
+
+            } else {
+                // 단일 형태 음표 처리 (𝅝, 𝅗𝅥, 𝅘𝅥, 𝅗𝅥．)
+                const div = document.createElement('div');
+                div.className = 'note-item';
+                div.textContent = symbol;
+                div.style.flexGrow = value;
+                div.style.flexBasis = (value * 25) + "%"; 
+                container.appendChild(div);
+            }
+        }
+
+        function playTick(isFirstBeat) {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(isFirstBeat ? 1200 : 650, audioCtx.currentTime);
+            
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.15);
+        }
+
+        function runMetronomeLoop() {
+            const intervalMs = 60000 / currentBpm; 
+            
+            metroInterval = setInterval(() => {
+                playTick(currentBeat === 0);
+                
+                if (isAutoMode) {
+                    totalBeatsCount++;
+                    
+                    if (totalBeatsCount === 4) {
+                        statusOverlay.textContent = "👏 박수 치기 시작! (4박자)";
+                        statusOverlay.style.color = "#d63031";
+                    } 
+                    else if (totalBeatsCount >= 8) {
+                        generateRhythm();
+                        resetAutoSequence();
+                    }
+                }
+
+                currentBeat = (currentBeat + 1) % 4;
+            }, intervalMs);
+        }
+
+        function startMetronome() {
+            metroBtn.classList.add('active');
+            isPlaying = true;
+            currentBeat = 0;
+            totalBeatsCount = 0;
+            runMetronomeLoop();
+        }
+
+        function stopMetronome() {
+            clearInterval(metroInterval);
+            metroBtn.classList.remove('active');
+            isPlaying = false;
+        }
+
+        function toggleMetronome() {
+            unlockAudio();
+            if (isAutoMode) {
+                toggleAutoMode();
+                return;
+            }
+
+            if (isPlaying) {
+                stopMetronome();
+            } else {
+                startMetronome();
+            }
+        }
+
+        generateRhythm();
+    </script>
+</body>
+</html>
